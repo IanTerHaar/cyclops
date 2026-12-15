@@ -5,6 +5,7 @@ go 1.26.0
 require (
 	github.com/containerd/errdefs v1.0.0
 	github.com/moby/moby/client v0.6.4
+	github.com/robfig/cron/v3 v3.0.1
 )
 
 require (

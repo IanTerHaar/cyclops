@@ -1,0 +1,11 @@
+.git
+.github
+data
+bin
+dist
+*.md
+!README.md
+.env
+.idea
+.vscode
+docker-compose.yml

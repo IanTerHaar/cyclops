@@ -71,6 +71,8 @@ What Cyclops itself does:
 - Every request that changes something must send a JSON content type and an `X-Cyclops` header, which a cross-site form or script cannot do without a CORS preflight that Cyclops never allows.
 - Pages are served with a strict Content Security Policy and are not frameable.
 
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
 ### Using a socket proxy
 
 [tecnativa/docker-socket-proxy](https://github.com/Tecnativa/docker-socket-proxy) sits between Cyclops and the socket and only lets through the API sections you enable. Cyclops needs `CONTAINERS` (to list and restart) and `POST` (restart is a POST):

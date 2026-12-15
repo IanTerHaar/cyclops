@@ -26,6 +26,9 @@ import (
 var version = "dev"
 
 func main() {
+	if code, handled := runCommand(os.Args[1:], os.Stdin, os.Stdout, os.Stderr); handled {
+		os.Exit(code)
+	}
 	os.Exit(serve())
 }
 

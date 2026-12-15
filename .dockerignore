@@ -9,3 +9,4 @@ dist
 .idea
 .vscode
 docker-compose.yml
+docs

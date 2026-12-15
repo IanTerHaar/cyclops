@@ -1,0 +1,21 @@
+version: "2"
+
+# The standard linters (errcheck, govet, ineffassign, staticcheck, unused)
+# plus a few that catch real mistakes without much noise.
+linters:
+  enable:
+    - errorlint
+    - misspell
+    - unconvert
+  exclusions:
+    presets:
+      - std-error-handling
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/IanTerHaar/cyclops

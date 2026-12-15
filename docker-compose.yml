@@ -1,0 +1,23 @@
+services:
+  cyclops:
+    image: ghcr.io/ianterhaar/cyclops:latest
+    build: .
+    container_name: cyclops
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      # Access to the socket is root-equivalent on the host: see the README.
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/data
+    environment:
+      # Cron expressions are read in this time zone.
+      TZ: ${TZ:-UTC}
+      CYCLOPS_USERNAME: ${CYCLOPS_USERNAME:-admin}
+      # Set these in .env (see .env.example). Prefer the bcrypt hash.
+      CYCLOPS_PASSWORD_HASH: ${CYCLOPS_PASSWORD_HASH:-}
+      CYCLOPS_PASSWORD: ${CYCLOPS_PASSWORD:-}
+      # true when Cyclops is served over HTTPS.
+      CYCLOPS_SECURE_COOKIE: ${CYCLOPS_SECURE_COOKIE:-false}
+      # true only behind a proxy that does the login for you.
+      CYCLOPS_AUTH_DISABLED: ${CYCLOPS_AUTH_DISABLED:-false}

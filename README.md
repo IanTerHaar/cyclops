@@ -179,7 +179,9 @@ internal/web/         JSON API and the embedded UI (plain HTML, CSS and JavaScri
 
 ### Releases
 
-Pushing a tag such as `v1.2.3` runs `.github/workflows/release.yml`, which builds an amd64 + arm64 image and pushes it to `ghcr.io/<owner>/cyclops` with the tags `1.2.3`, `1.2`, `1` and `latest`. It uses the built-in `GITHUB_TOKEN`, so no secrets need setting up. The first time, make the package public under the repository's **Packages** settings if others should be able to pull it.
+To release, open **Actions → release → Run workflow** on `main` and enter a version such as `1.2.3` (or `1.3.0-rc.1` for a pre-release). The workflow runs the tests, builds an amd64 + arm64 image, pushes it to `ghcr.io/<owner>/cyclops`, and then creates the tag `v1.2.3` on the commit it built. It refuses a version that is not semver or whose tag already exists. Pushing a `v*` tag yourself still works too.
+
+A stable version is pushed with the tags `1.2.3`, `1.2`, `1` and `latest`; a pre-release only with its own tag. The workflow uses the built-in `GITHUB_TOKEN`, so no secrets need setting up. The first time, make the package public under the repository's **Packages** settings if others should be able to pull it.
 
 ## License
 

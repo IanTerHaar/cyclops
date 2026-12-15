@@ -1,19 +1,66 @@
 name: release
+run-name: Release ${{ inputs.version || github.ref_name }}
 
+# Start a release from the Actions tab ("Run workflow" on main, with the
+# version to release), or by pushing a v* tag yourself. A manual run tests,
+# builds and pushes the image, then creates the tag.
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. 1.2.3 or 1.3.0-rc.1"
+        required: true
+        type: string
   push:
     tags: ["v*"]
 
 permissions:
-  contents: read
-  packages: write
+  contents: write # push the tag
+  packages: write # push the image to ghcr.io
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  image:
-    name: build and push image
+  release:
+    name: test, build and push
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
+      - id: version
+        name: Check the version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+              echo "::error::Run releases from main, not $GITHUB_REF_NAME."
+              exit 1
+            fi
+            v="${INPUT_VERSION#v}"
+          else
+            v="${GITHUB_REF_NAME#v}"
+          fi
+          if ! [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$v' is not a version like 1.2.3 or 1.3.0-rc.1."
+            exit 1
+          fi
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] &&
+             git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null; then
+            echo "::error::Tag v$v already exists."
+            exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "tag=v$v" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Test
+        run: go test -race ./...
 
       - uses: docker/setup-buildx-action@v4
 
@@ -28,18 +75,28 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository_owner }}/cyclops
           tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=semver,pattern={{major}}
-            type=raw,value=latest,enable=${{ !contains(github.ref_name, '-') }}
+            type=semver,pattern={{version}},value=${{ steps.version.outputs.tag }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ steps.version.outputs.tag }}
+            type=semver,pattern={{major}},value=${{ steps.version.outputs.tag }}
+            type=raw,value=latest,enable=${{ !contains(steps.version.outputs.version, '-') }}
 
       - uses: docker/build-push-action@v7
         with:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
-          build-args: VERSION=${{ github.ref_name }}
+          build-args: VERSION=${{ steps.version.outputs.tag }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # Tagging last means a failed test or build leaves no tag behind, so
+      # the same version can simply be run again.
+      - name: Push the tag
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          git tag "$TAG" "$GITHUB_SHA"
+          git push origin "refs/tags/$TAG"

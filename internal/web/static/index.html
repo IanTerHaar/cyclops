@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cyclops</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="/static/favicon.svg" alt="" width="22" height="22"> Cyclops</div>
+    <div class="topbar-right">
+      <span id="tz" class="muted"></span>
+      <span id="user" class="muted"></span>
+      <button id="logout" class="btn ghost" type="button" hidden>Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <h1>Schedules</h1>
+      <button id="new" class="btn primary" type="button">New schedule</button>
+    </div>
+    <div id="error" class="banner error" role="alert" hidden></div>
+    <div class="table-wrap">
+      <table class="table" id="schedules">
+        <thead>
+          <tr><th>Name</th><th>Schedule</th><th>Containers</th><th>Enabled</th><th>Last run</th><th class="right">Actions</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p id="empty" class="empty" hidden>No schedules yet. Create one to restart containers on a timer.</p>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editor-form" novalidate>
+      <h2 id="editor-title">New schedule</h2>
+
+      <label class="field">Name
+        <input name="name" required maxlength="100" autocomplete="off">
+      </label>
+
+      <label class="field">Cron expression
+        <input name="cron" required autocomplete="off" spellcheck="false" class="mono" placeholder="0 3 * * *">
+      </label>
+      <div class="presets">
+        <span class="muted">Presets:</span>
+        <button type="button" class="chip-btn" data-cron="0 * * * *">Hourly</button>
+        <button type="button" class="chip-btn" data-cron="0 3 * * *">Daily 03:00</button>
+        <button type="button" class="chip-btn" data-cron="0 3 * * 0">Weekly (Sun 03:00)</button>
+      </div>
+      <div id="preview" class="preview" aria-live="polite"></div>
+
+      <fieldset class="field containers">
+        <legend>Containers <span class="muted">restarted one at a time, in this order</span></legend>
+        <ol id="selected" class="selected"></ol>
+        <input id="container-search" type="search" autocomplete="off" spellcheck="false"
+               placeholder="Search containers, or type a name and press Enter">
+        <ul id="container-list" class="picker"></ul>
+      </fieldset>
+
+      <div class="row">
+        <label class="field">Stop timeout (seconds)
+          <input name="stopTimeoutSec" type="number" min="0" max="3600" value="10">
+        </label>
+        <label class="check"><input name="enabled" type="checkbox" checked> Enabled</label>
+      </div>
+
+      <div id="editor-error" class="banner error" role="alert" hidden></div>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <aside id="history" class="drawer" aria-labelledby="history-title" hidden>
+    <div class="drawer-head">
+      <h2 id="history-title">History · <span id="history-name"></span></h2>
+      <button class="btn ghost" id="history-close" type="button">Close</button>
+    </div>
+    <div id="history-body" class="drawer-body"></div>
+  </aside>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

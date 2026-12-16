@@ -140,6 +140,28 @@ Fields are `minute hour day-of-month month day-of-week`:
 | `@every 6h` | every 6 hours from when the schedule was loaded |
 | `CRON_TZ=America/New_York 0 9 * * *` | 09:00 New York time, whatever `TZ` is |
 
+## Dashboard icons
+
+Cyclops serves its icon in three versions, without a login, for dashboards such as [Homepage](https://gethomepage.dev):
+
+| Path | Use on |
+|---|---|
+| `/static/favicon.svg` | any background (full colour) |
+| `/static/icon-black.svg` | light backgrounds |
+| `/static/icon-white.svg` | dark backgrounds |
+
+For example, as Homepage labels on the Cyclops container:
+
+```yaml
+labels:
+  homepage.group: Infrastructure
+  homepage.name: Cyclops
+  homepage.href: http://your-host:8080
+  homepage.icon: http://your-host:8080/static/icon-white.svg
+```
+
+The browser loads the icon, so use an address it can reach, not the container name.
+
 ## API
 
 Every endpoint below except `/healthz` needs a session cookie (from `POST /login`) unless auth is disabled. Requests that change data need `Content-Type: application/json` and `X-Cyclops: 1`.
